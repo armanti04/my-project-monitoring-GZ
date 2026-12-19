@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мониторинг госзакупок услуг интернета</title>
+<meta name="description" content="Веб-приложение: находит закупки услуг интернета на goszakup.gov.kz, читает документацию, сверяет требования с документами компании и подсказывает, можно ли участвовать.">
+<style>
+  :root { --bg:#F3F4F6; --card:#fff; --ink:#111827; --muted:#4B5563; --line:#E5E7EB; --brand:#1E40AF; --brand2:#2563EB;
+          --ok:#047857; --okbg:#ECFDF5; --warn:#B45309; --warnbg:#FFFBEB; --bad:#B91C1C; --badbg:#FEF2F2; --rev:#374151; --revbg:#F3F4F6; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 "Inter","Segoe UI",system-ui,-apple-system,sans-serif; }
+  a { color:var(--brand2); }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 20px; }
+  header.hero { background:linear-gradient(120deg,var(--brand),var(--brand2)); color:#fff; padding:56px 0 64px; }
+  .hero h1 { font-size:clamp(28px,4vw,42px); line-height:1.15; margin:0 0 14px; letter-spacing:-.01em; }
+  .hero p { font-size:18px; max-width:760px; margin:0 0 26px; color:#DBEAFE; }
+  .btns { display:flex; flex-wrap:wrap; gap:12px; }
+  .btn { display:inline-block; padding:11px 18px; border-radius:10px; font-weight:600; text-decoration:none; }
+  .btn.primary { background:#fff; color:var(--brand); }
+  .btn.ghost { border:1px solid rgba(255,255,255,.55); color:#fff; }
+  .shot-hero { margin-top:-36px; }
+  .shot { display:block; width:100%; border-radius:12px; border:1px solid var(--line); box-shadow:0 10px 30px rgba(17,24,39,.12); background:#fff; }
+  section { padding:52px 0 8px; }
+  h2 { font-size:26px; margin:0 0 8px; letter-spacing:-.01em; }
+  .lead { color:var(--muted); margin:0 0 26px; max-width:780px; }
+  .grid { display:grid; gap:18px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; }
+  .card h3 { margin:0 0 6px; font-size:17px; }
+  .card p { margin:0; color:var(--muted); font-size:15px; }
+  .num { display:inline-flex; width:30px; height:30px; border-radius:8px; align-items:center; justify-content:center; background:#DBEAFE; color:var(--brand); font-weight:700; margin-bottom:10px; }
+  .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-size:14px; font-weight:600; margin:2px 0; }
+  .b-ok { background:var(--okbg); color:var(--ok); } .b-warn { background:var(--warnbg); color:var(--warn); }
+  .b-bad { background:var(--badbg); color:var(--bad); } .b-rev { background:var(--revbg); color:var(--rev); border:1px solid var(--line); }
+  .gallery { display:grid; gap:26px; grid-template-columns:repeat(auto-fit,minmax(420px,1fr)); }
+  @media (max-width:520px) { .gallery { grid-template-columns:1fr; } }
+  figure { margin:0; }
+  figcaption { margin-top:10px; font-weight:600; }
+  figcaption span { display:block; font-weight:400; color:var(--muted); font-size:15px; }
+  ul.clean { margin:0; padding-left:20px; color:var(--muted); }
+  ul.clean li { margin:4px 0; }
+  pre { background:#111827; color:#E5E7EB; padding:16px 18px; border-radius:10px; overflow:auto; font-size:14px; }
+  footer { margin-top:56px; padding:28px 0 40px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Мониторинг госзакупок услуг интернета</h1>
+    <p>Приложение каждый час проверяет портал goszakup.gov.kz, находит закупки услуг доступа к интернету и каналов связи, читает тендерную документацию и сверяет требования с документами вашей компании. По каждой закупке видно: можно ли участвовать, чего не хватает и успеете ли вы это получить до срока.</p>
+    <div class="btns">
+      <a class="btn primary" href="https://github.com/armanti04/my-project-monitoring-GZ">Исходный код на GitHub</a>
+      <a class="btn ghost" href="#start">Как запустить</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap shot-hero">
+  <img class="shot" src="img/dashboard.png" alt="Дашборд: новые закупки, итоги по документам, что получить в первую очередь" width="1440" height="900">
+</div>
+
+<main class="wrap">
+
+<section>
+  <h2>Как это работает</h2>
+  <p class="lead">Все шаги выполняются автоматически. Окончательное решение об участии принимает человек.</p>
+  <div class="grid">
+    <div class="card"><div class="num">1</div><h3>Находит закупки</h3><p>Ищет на портале по ключевым словам и кодам услуг, отсеивает лишнее («разработка интернет-портала» не попадёт в отбор) и не создаёт дублей.</p></div>
+    <div class="card"><div class="num">2</div><h3>Читает документацию</h3><p>Скачивает файлы закупки (PDF, DOCX, XLSX, архивы, сканы) и выписывает квалификационные требования с цитатой, файлом и страницей.</p></div>
+    <div class="card"><div class="num">3</div><h3>Сверяет с документами</h3><p>Смотрит папку документов компании, только читая её: лицензии, договоры, дипломы, справки. Проверяет сроки действия, БИН и стаж.</p></div>
+    <div class="card"><div class="num">4</div><h3>Даёт итог и подсказки</h3><p>Ставит итог по лоту, подсказывает, где получить недостающее и успеете ли вы до срока, присылает уведомления в Telegram и на почту.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Итог по каждой закупке</h2>
+  <p class="lead">Итог видно сразу, а под ним объяснение по каждому требованию.</p>
+  <div class="grid">
+    <div class="card"><span class="badge b-ok">Можно участвовать</span><p style="margin-top:8px">Все обязательные требования подтверждены документами или проверяются порталом.</p></div>
+    <div class="card"><span class="badge b-warn">Можно, если успеть дополучить документы</span><p style="margin-top:8px">Чего-то не хватает, но получить это можно до окончания приёма заявок.</p></div>
+    <div class="card"><span class="badge b-bad">Не проходим</span><p style="margin-top:8px">Есть требование, которое не выполнить в срок, например опыт 2 года при требовании 3 года.</p></div>
+    <div class="card"><span class="badge b-rev">Нужна проверка</span><p style="margin-top:8px">Текст неоднозначный или документ спорный: решает человек.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Экраны приложения</h2>
+  <p class="lead">Скриншоты демо-версии на вымышленных данных.</p>
+  <div class="gallery">
+    <figure><img class="shot" src="img/lot.png" alt="Карточка закупки" loading="lazy" width="1440" height="900"><figcaption>Карточка закупки<span>Итог, причины, таблица «Требование - Наш документ - Статус - Что делать», выгрузка в Excel и ZIP.</span></figcaption></figure>
+    <figure><img class="shot" src="img/matched.png" alt="Подходящие закупки" loading="lazy" width="1440" height="900"><figcaption>Подходящие нам<span>Отобранные закупки с оценкой, суммой, сроком и итогом.</span></figcaption></figure>
+    <figure><img class="shot" src="img/documents.png" alt="Документы компании" loading="lazy" width="1440" height="900"><figcaption>Документы компании<span>Что распознано в каждом файле: тип, номер, БИН, срок действия.</span></figcaption></figure>
+    <figure><img class="shot" src="img/missing.png" alt="Что получить" loading="lazy" width="1440" height="900"><figcaption>Что получить<span>Какие документы откроют больше всего закупок и успеваете ли вы их получить.</span></figcaption></figure>
+    <figure><img class="shot" src="img/funnel.png" alt="Воронка" loading="lazy" width="1440" height="900"><figcaption>Воронка<span>Этапы работы с заявками и ответственные.</span></figcaption></figure>
+    <figure><img class="shot" src="img/calendar.png" alt="Календарь сроков" loading="lazy" width="1440" height="900"><figcaption>Календарь сроков<span>Окончание приёма заявок и истечение документов.</span></figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Безопасность и границы</h2>
+  <div class="card">
+    <ul class="clean">
+      <li>Не входит в личный кабинет портала, не подаёт заявки и не подписывает ЭЦП.</li>
+      <li>Не обходит капчу и блокировки, обращается к порталу вежливо: по одному запросу с паузами.</li>
+      <li>Папку документов компании только читает и никогда не изменяет.</li>
+      <li>Документы компании по умолчанию не отправляются во внешние сервисы.</li>
+      <li>Доступ по паролю, роли «менеджер» и «администратор».</li>
+    </ul>
+  </div>
+</section>
+
+<section id="start">
+  <h2>Как запустить</h2>
+  <p class="lead">Эта страница — только описание. Само приложение работает на вашем компьютере или сервере, рядом с папкой документов компании.</p>
+  <div class="grid">
+    <div class="card">
+      <h3>Через Docker</h3>
+      <pre>git clone https://github.com/armanti04/my-project-monitoring-GZ.git
+cd my-project-monitoring-GZ
+docker compose up</pre>
+    </div>
+    <div class="card">
+      <h3>Через Node.js на Windows</h3>
+      <pre>git clone https://github.com/armanti04/my-project-monitoring-GZ.git
+cd my-project-monitoring-GZ
+powershell -ExecutionPolicy Bypass -File scripts\start.ps1</pre>
+    </div>
+  </div>
+  <p class="lead" style="margin-top:18px">Затем откройте http://localhost:3000. Подробности, настройки уведомлений и резервное копирование описаны в <a href="https://github.com/armanti04/my-project-monitoring-GZ#readme">README</a>.</p>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">Next.js · Prisma · SQLite · Tailwind. Данные на скриншотах вымышленные.</div>
+</footer>
+
+</body>
+</html>
