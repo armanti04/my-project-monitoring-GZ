@@ -1,0 +1,46 @@
+# Бесплатное публичное демо на Render (render.com → New → Blueprint → этот репозиторий).
+# Данные демо создаются заново при каждом запуске: на бесплатном тарифе диск не сохраняется,
+# а сайт засыпает после 15 минут без посетителей.
+services:
+  - type: web
+    name: zakup-monitor-demo
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --include=dev && npx prisma generate && npm run build
+    startCommand: bash scripts/render-start.sh
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      - key: DATABASE_URL
+        value: file:../data/app.db
+      - key: DEMO
+        value: "1"
+      - key: PUBLIC_DEMO
+        value: "1"
+      - key: COLLECT_ENABLED
+        value: "0"
+      - key: OCR_ENABLED
+        value: "0"
+      - key: COMPANY_NAME
+        value: ТОО «Демо Телеком»
+      - key: COMPANY_BIN
+        value: "123456789012"
+      - key: COMPANY_DOCS_DIR
+        value: ./demo/company-docs
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: admin@example.local
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: DEMO_MANAGER_EMAIL
+        value: demo@example.local
+      - key: DEMO_MANAGER_PASSWORD
+        value: demo12345
