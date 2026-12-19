@@ -1,0 +1,58 @@
+{
+  "name": "zakup-monitor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Мониторинг госзакупок услуг интернета с проверкой документов",
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "worker": "tsx --env-file-if-exists=.env src/worker/index.ts",
+    "db:push": "prisma db push --skip-generate",
+    "db:seed": "tsx --env-file-if-exists=.env prisma/seed.ts",
+    "setup": "prisma generate && prisma db push --skip-generate && tsx --env-file-if-exists=.env prisma/seed.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@napi-rs/canvas": "^1.2.1",
+    "@prisma/client": "^6.19.3",
+    "cheerio": "^1.2.0",
+    "chokidar": "^4.0.3",
+    "clsx": "^2.1.1",
+    "jszip": "^3.10.2",
+    "lucide-react": "^1.94.0",
+    "mammoth": "^1.13.1",
+    "next": "^15.5.31",
+    "node-unrar-js": "^2.0.2",
+    "nodemailer": "^10.6.8",
+    "playwright-core": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "recharts": "^3.11.3",
+    "tesseract.js": "^7.0.0",
+    "unpdf": "^3.1.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.7.1",
+    "postcss": "^8.5.35",
+    "prisma": "^6.19.3",
+    "server-only": "^0.0.1",
+    "tailwindcss": "^3.4.19",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "@prisma/client@6.19.3": true,
+    "prisma@6.19.3": true,
+    "@prisma/engines@6.19.3": true,
+    "esbuild@0.28.2": true
+  }
+}

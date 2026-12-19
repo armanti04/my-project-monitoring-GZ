@@ -1,0 +1,248 @@
+// Все даты хранятся в UTC. Перечисления хранятся строками (см. src/core/types.ts).
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             Int       @id @default(autoincrement())
+  name           String
+  email          String    @unique
+  passwordHash   String
+  role           String    @default("manager") // manager | admin
+  notifyTelegram Boolean   @default(true)
+  notifyEmail    Boolean   @default(true)
+  telegramChatId String?
+  active         Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  comments       Comment[]
+  tasks          Task[]
+  lots           Lot[]
+}
+
+model Setting {
+  key   String @id
+  value String // JSON
+}
+
+model Keyword {
+  id     Int    @id @default(autoincrement())
+  kind   String // code | ru | kk | minus
+  value  String
+  weight Int
+
+  @@unique([kind, value])
+}
+
+model Purchase {
+  id           Int          @id @default(autoincrement())
+  number       String       @unique
+  externalId   String?
+  title        String
+  customerName String?
+  customerBin  String?
+  method       String?
+  status       String?
+  publishedAt  DateTime?
+  acceptStart  DateTime?
+  acceptEnd    DateTime?
+  url          String?
+  source       String       @default("goszakup") // goszakup | demo | manual
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  lots         Lot[]
+  files        TenderFile[]
+}
+
+model Lot {
+  id             Int           @id @default(autoincrement())
+  purchaseId     Int
+  purchase       Purchase      @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  lotNumber      String
+  title          String
+  description    String?
+  code           String?
+  amount         Float?
+  region         String?
+  score          Int           @default(0)
+  scoreReasons   String        @default("[]") // JSON string[]
+  relevance      String        @default("reject") // match | review | reject
+  verdict        String? // can | can_if | cannot | review
+  verdictReason  String?
+  techParams     String        @default("{}") // JSON
+  contractMonths Int?
+  stage          String        @default("Новый")
+  assigneeId     Int?
+  assignee       User?         @relation(fields: [assigneeId], references: [id])
+  analyzedAt     DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  requirements   Requirement[]
+  files          TenderFile[]
+  comments       Comment[]
+  tasks          Task[]
+
+  @@unique([purchaseId, lotNumber])
+}
+
+model TenderFile {
+  id         Int       @id @default(autoincrement())
+  purchaseId Int
+  purchase   Purchase  @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  lotId      Int?
+  lot        Lot?      @relation(fields: [lotId], references: [id], onDelete: Cascade)
+  name       String
+  url        String?
+  storedPath String?
+  hash       String?
+  version    Int       @default(1)
+  text       String?
+  pagesJson  String? // JSON string[] постраничный текст
+  ocrQuality Float?
+  status     String    @default("ok") // ok | error | needs_login | manual | replaced
+  error      String?
+  diff       String? // отличия от предыдущей версии
+  createdAt  DateTime  @default(now())
+}
+
+model Requirement {
+  id         Int      @id @default(autoincrement())
+  lotId      Int
+  lot        Lot      @relation(fields: [lotId], references: [id], onDelete: Cascade)
+  type       String
+  title      String
+  quote      String
+  fileName   String?
+  page       Int?
+  params     String   @default("{}")
+  mandatory  Boolean  @default(true)
+  confidence Float    @default(0.5)
+  source     String   @default("extracted") // extracted | common
+  createdAt  DateTime @default(now())
+  match      Match?
+}
+
+model Match {
+  id            Int         @id @default(autoincrement())
+  requirementId Int         @unique
+  requirement   Requirement @relation(fields: [requirementId], references: [id], onDelete: Cascade)
+  status        String // have | partial | expired | missing | portal | review
+  explanation   String
+  docIds        String      @default("[]")
+  calc          String?
+  docType       String? // какой тип документа нужен (для подсказки)
+  manualStatus  String?
+  manualNote    String?
+  changedBy     String?
+  changedAt     DateTime?
+  updatedAt     DateTime    @updatedAt
+}
+
+model CompanyDoc {
+  id         Int       @id @default(autoincrement())
+  path       String    @unique
+  origin     String    @default("folder") // folder | upload
+  hash       String?
+  mtimeMs    Float?
+  type       String    @default("other")
+  title      String?
+  number     String?
+  ownerName  String?
+  ownerBin   String?
+  issuedAt   DateTime?
+  validUntil DateTime?
+  perpetual  Boolean   @default(false)
+  periodFrom DateTime?
+  periodTo   DateTime?
+  subject    String?
+  status     String    @default("unknown") // valid | expiring | expired | unknown | needs_review
+  warnings   String    @default("[]")
+  manual     String    @default("{}") // ручные правки, не перезаписываются
+  text       String?
+  error      String?
+  deleted    Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+model Hint {
+  id           Int       @id @default(autoincrement())
+  docType      String    @unique
+  title        String
+  authority    String
+  url          String?
+  steps        String    @default("[]")
+  prepare      String    @default("[]")
+  durationDays Int?
+  obtainable   Boolean   @default(true) // false - нельзя получить к сроку (например, опыт)
+  cost         String?
+  source       String?
+  checkedAt    DateTime?
+  updatedAt    DateTime  @updatedAt
+}
+
+model CommonRequirement {
+  id            Int     @id @default(autoincrement())
+  type          String  @unique
+  title         String
+  text          String
+  portalChecked Boolean @default(false)
+  mandatory     Boolean @default(true)
+  source        String
+}
+
+model Task {
+  id         Int       @id @default(autoincrement())
+  title      String
+  docType    String?
+  lotId      Int?
+  lot        Lot?      @relation(fields: [lotId], references: [id], onDelete: SetNull)
+  assigneeId Int?
+  assignee   User?     @relation(fields: [assigneeId], references: [id])
+  dueDate    DateTime?
+  state      String    @default("open") // open | done
+  createdAt  DateTime  @default(now())
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  lotId     Int
+  lot       Lot      @relation(fields: [lotId], references: [id], onDelete: Cascade)
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  text      String
+  createdAt DateTime @default(now())
+}
+
+model Event {
+  id         Int       @id @default(autoincrement())
+  key        String    @unique // ключ дедупликации: одно событие не отправляется дважды
+  objectType String
+  objectId   Int?
+  type       String
+  title      String
+  oldValue   String?
+  newValue   String?
+  notify     Boolean   @default(true)
+  createdAt  DateTime  @default(now())
+  sentAt     DateTime?
+  sendError  String?
+}
+
+model Job {
+  id         Int       @id @default(autoincrement())
+  type       String // collect | scan_folder | rematch
+  key        String    @unique
+  status     String    @default("queued") // queued | running | done | error
+  payload    String    @default("{}")
+  progress   String    @default("{}") // для продолжения после сбоя
+  result     String?
+  error      String?
+  createdAt  DateTime  @default(now())
+  startedAt  DateTime?
+  finishedAt DateTime?
+}

@@ -1,0 +1,58 @@
+# docker compose up - приложение с демо-данными на http://localhost:3000
+# Папка документов компании монтируется только на чтение (COMPANY_DOCS_HOST_DIR, по умолчанию демо-папка).
+x-env: &env
+  DATABASE_URL: "file:/app/data/app.db"
+  SESSION_SECRET: ${SESSION_SECRET:-change-this-secret-in-dot-env-file}
+  ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.local}
+  ADMIN_PASSWORD: ${ADMIN_PASSWORD:-change-me-admin}
+  DEMO_MANAGER_EMAIL: ${DEMO_MANAGER_EMAIL:-manager@example.local}
+  DEMO_MANAGER_PASSWORD: ${DEMO_MANAGER_PASSWORD:-change-me-manager}
+  COMPANY_NAME: ${COMPANY_NAME:-ТОО «Демо Телеком»}
+  COMPANY_BIN: ${COMPANY_BIN:-123456789012}
+  COMPANY_DOCS_DIR: /company-docs
+  DEMO: ${DEMO:-1}
+  COLLECT_ENABLED: ${COLLECT_ENABLED:-0}
+  COLLECT_INTERVAL_MINUTES: ${COLLECT_INTERVAL_MINUTES:-60}
+  PORTAL_BASE_URL: ${PORTAL_BASE_URL:-https://goszakup.gov.kz}
+  PORTAL_UTC_OFFSET: ${PORTAL_UTC_OFFSET:-5}
+  OCR_ENABLED: ${OCR_ENABLED:-1}
+  TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+  TELEGRAM_CHAT_IDS: ${TELEGRAM_CHAT_IDS:-}
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  SMTP_FROM: ${SMTP_FROM:-}
+  APP_URL: ${APP_URL:-http://localhost:3000}
+  WATCH_POLLING: "1"
+  TZ: Asia/Almaty
+
+services:
+  web:
+    build: .
+    ports: ["3000:3000"]
+    environment: *env
+    volumes:
+      - app-data:/app/data
+      - ${COMPANY_DOCS_HOST_DIR:-./demo/company-docs}:/company-docs:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  worker:
+    build: .
+    command: ["sh", "-c", "sleep 15 && npx tsx src/worker/index.ts"]
+    environment: *env
+    volumes:
+      - app-data:/app/data
+      - ${COMPANY_DOCS_HOST_DIR:-./demo/company-docs}:/company-docs:ro
+    depends_on:
+      web:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  app-data:
