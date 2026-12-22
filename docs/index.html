@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Мониторинг госзакупок услуг интернета</title>
+<title>Сапа Телеком · Мониторинг госзакупок</title><link rel="icon" href="img/logo.png">
 <meta name="description" content="Веб-приложение: находит закупки услуг интернета на goszakup.gov.kz, читает документацию, сверяет требования с документами компании и подсказывает, можно ли участвовать.">
 <style>
-  :root { --bg:#F3F4F6; --card:#fff; --ink:#111827; --muted:#4B5563; --line:#E5E7EB; --brand:#1E40AF; --brand2:#2563EB;
+  :root { --bg:#F3F4F6; --card:#fff; --ink:#111827; --muted:#4B5563; --line:#E5E7EB; --brand:#0B33C9; --brand2:#1F5BFF;
           --ok:#047857; --okbg:#ECFDF5; --warn:#B45309; --warnbg:#FFFBEB; --bad:#B91C1C; --badbg:#FEF2F2; --rev:#374151; --revbg:#F3F4F6; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 "Inter","Segoe UI",system-ui,-apple-system,sans-serif; }
   a { color:var(--brand2); }
   .wrap { max-width:1120px; margin:0 auto; padding:0 20px; }
-  header.hero { background:linear-gradient(120deg,var(--brand),var(--brand2)); color:#fff; padding:56px 0 64px; }
+  header.hero { background:linear-gradient(120deg,#050A1F,#0B33C9 55%,#1F5BFF); color:#fff; padding:56px 0 64px; }
   .hero h1 { font-size:clamp(28px,4vw,42px); line-height:1.15; margin:0 0 14px; letter-spacing:-.01em; }
   .hero p { font-size:18px; max-width:760px; margin:0 0 26px; color:#DBEAFE; }
   .btns { display:flex; flex-wrap:wrap; gap:12px; }
@@ -47,7 +47,7 @@
 
 <header class="hero">
   <div class="wrap">
-    <h1>Мониторинг госзакупок услуг интернета</h1>
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px"><img src="img/logo.png" alt="" width="56" height="56" style="border-radius:12px"><span style="font-weight:600;font-size:18px">ТОО «Сапа Телеком»</span></div><h1>Мониторинг госзакупок услуг интернета</h1>
     <p>Приложение каждый час проверяет портал goszakup.gov.kz, находит закупки услуг доступа к интернету и каналов связи, читает тендерную документацию и сверяет требования с документами вашей компании. По каждой закупке видно: можно ли участвовать, чего не хватает и успеете ли вы это получить до срока.</p>
     <div class="btns">
       <a class="btn primary" href="https://zakup-monitor-demo.onrender.com/">Открыть демо-версию</a>

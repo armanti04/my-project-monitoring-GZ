@@ -64,7 +64,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     <div className="space-y-6">
       {sp.denied && <Flash tone="red" msg="Раздел доступен только администратору" />}
       <Flash msg={sp.msg} />
-      <div className="rounded-card bg-gradient-to-r from-brand to-brand-light p-5 text-white shadow-sm">
+      <div className="rounded-card bg-gradient-to-r from-brand-night via-brand to-brand-light p-5 text-white shadow-sm">
         <div className="text-lg font-semibold">Здравствуйте, {user.name}!</div>
         <div className="mt-1 text-sm text-blue-100">
           {s.companyName}: за неделю найдено подходящих закупок - {newLots}, можно участвовать - {canLots}, нужно дополучить документы - {canIfLots}, сроков на этой неделе - {soonLots}.

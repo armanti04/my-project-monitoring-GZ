@@ -1,4 +1,3 @@
-import { Wifi } from "lucide-react";
 import { loginAction } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -11,13 +10,14 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       ? { email: process.env.DEMO_MANAGER_EMAIL ?? "manager@example.local", password: process.env.DEMO_MANAGER_PASSWORD }
       : null;
   return (
-    <div className="flex min-h-screen items-center justify-center p-4">
-      <form action={loginAction} className="card w-full max-w-sm space-y-4 p-6">
-        <div className="flex items-center gap-2">
-          <div className="rounded-lg bg-brand-light p-2 text-white"><Wifi size={18} /></div>
+    <div className="flex min-h-screen items-center justify-center bg-[radial-gradient(ellipse_at_top,#1F5BFF_0%,#0A1640_45%,#050A1F_80%)] p-4">
+      <form action={loginAction} className="card w-full max-w-sm space-y-4 p-6 shadow-2xl">
+        <div className="flex items-center gap-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="Логотип Сапа Телеком" className="h-12 w-12 rounded-lg" />
           <div>
-            <div className="font-semibold">Мониторинг госзакупок</div>
-            <div className="text-xs text-gray-500">Вход для сотрудников</div>
+            <div className="font-semibold">ТОО «Сапа Телеком»</div>
+            <div className="text-xs text-gray-500">Мониторинг госзакупок · вход для сотрудников</div>
           </div>
         </div>
         {demo && (

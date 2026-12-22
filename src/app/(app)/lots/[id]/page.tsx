@@ -61,7 +61,7 @@ export default async function LotPage({ params, searchParams }: { params: Promis
         <div className="card p-4"><div className="text-xs text-gray-500">Сумма</div><div className="text-xl font-semibold">{fmtMoney(lot.amount)}</div><div className="text-xs text-gray-500">{lot.purchase.method ?? ""}</div></div>
         <div className="card p-4"><div className="text-xs text-gray-500">До окончания приёма</div><div className="text-xl font-semibold">{timeLeft(deadline)}</div><div className="text-xs text-gray-500">{fmtDateTime(deadline)} (Алматы)</div></div>
         <div className="card p-4"><div className="text-xs text-gray-500">Подтверждено требований</div><div className="text-xl font-semibold">{confirmed} из {lot.requirements.length}</div><div className="text-xs text-gray-500">«Есть» или «Проверяется порталом»</div></div>
-        <div className="card p-4"><div className="text-xs text-gray-500">Итог</div><div className="mt-1"><VerdictBadge v={lot.verdict} /></div><div className="mt-1"><RelevanceBadge r={lot.relevance} score={lot.score} /></div></div>
+        <div className="card p-4"><div className="text-xs text-gray-500">Итог</div><div className="mt-1 [&>span]:whitespace-normal"><VerdictBadge v={lot.verdict} /></div><div className="mt-1"><RelevanceBadge r={lot.relevance} score={lot.score} /></div></div>
       </div>
 
       {lot.verdictReason && (

@@ -27,7 +27,7 @@ services:
       - key: OCR_ENABLED
         value: "0"
       - key: COMPANY_NAME
-        value: ТОО «Демо Телеком»
+        value: ТОО «Сапа Телеком»
       - key: COMPANY_BIN
         value: "123456789012"
       - key: COMPANY_DOCS_DIR

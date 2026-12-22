@@ -7,7 +7,7 @@ x-env: &env
   ADMIN_PASSWORD: ${ADMIN_PASSWORD:-change-me-admin}
   DEMO_MANAGER_EMAIL: ${DEMO_MANAGER_EMAIL:-manager@example.local}
   DEMO_MANAGER_PASSWORD: ${DEMO_MANAGER_PASSWORD:-change-me-manager}
-  COMPANY_NAME: ${COMPANY_NAME:-ТОО «Демо Телеком»}
+  COMPANY_NAME: ${COMPANY_NAME:-ТОО «Сапа Телеком»}
   COMPANY_BIN: ${COMPANY_BIN:-123456789012}
   COMPANY_DOCS_DIR: /company-docs
   DEMO: ${DEMO:-1}
